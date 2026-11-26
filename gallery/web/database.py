@@ -6,11 +6,14 @@ from gallery.issues.directory import DIRECTORY_SCHEMA
 from gallery.issues.snapshots import GUIDE_SCHEMA
 from gallery.maps.revisions import MAP_SCHEMA
 from gallery.routes.proofs import PROOF_SCHEMA
+from gallery.supplements.records import SUPPLEMENT_SCHEMA
 from gallery.walks.history import WALK_SCHEMA
 
 
 DatabasePath = str | Path
-SCHEMA = '\n'.join((MAP_SCHEMA, PROOF_SCHEMA, GUIDE_SCHEMA, DIRECTORY_SCHEMA, WALK_SCHEMA))
+SCHEMA = '\n'.join((
+    MAP_SCHEMA, PROOF_SCHEMA, GUIDE_SCHEMA, DIRECTORY_SCHEMA, WALK_SCHEMA, SUPPLEMENT_SCHEMA,
+))
 
 
 def open_database(path: DatabasePath) -> sqlite3.Connection:

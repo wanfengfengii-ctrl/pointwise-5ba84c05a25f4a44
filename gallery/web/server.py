@@ -10,6 +10,7 @@ from gallery.maps.revisions import get_revision
 from gallery.maps.seed import seed_demo_map
 from gallery.maps.validation import MapInputError
 from gallery.routes.proofs import InvalidProofAttributes, InvalidProofEndpoint, UnknownRevision, get_proof
+from gallery.supplements.review import SupplementInputError
 from gallery.walks.arrival import ArrivalConflict
 from gallery.walks.history import UnknownWalk
 from gallery.web.database import initialize_database, read_transaction, write_transaction
@@ -22,6 +23,11 @@ from gallery.web.guide_pages import (
 from gallery.web.html import FormInputError, render_document, render_notice, require_identifier
 from gallery.web.map_forms import render_map_form, render_revision, submit_map
 from gallery.web.proof_pages import render_proof_form, render_proof_page, submit_proof
+from gallery.web.supplement_pages import (
+    SupplementClosed,
+    submit_approval,
+    submit_preview,
+)
 from gallery.web.walk_pages import (
     render_arrival_conflict,
     render_walk_lookup,
@@ -168,6 +174,9 @@ class GalleryRequestHandler(BaseHTTPRequestHandler):
 
         parts = path.split('/')
         if len(parts) != 4 or parts[1] != 'walks' or parts[3] != 'arrivals':
+            supplement = self._supplement_page(parts, fields)
+            if supplement is not None:
+                return supplement
             raise UnknownPage('没有这个提交入口。')
         walk_id = require_identifier(parts[2], '走览号')
         try:
@@ -176,6 +185,20 @@ class GalleryRequestHandler(BaseHTTPRequestHandler):
         except ArrivalConflict as error:
             with read_transaction(self.server.database) as connection:
                 return HTTPStatus.CONFLICT, render_arrival_conflict(connection, walk_id, str(error))
+
+    def _supplement_page(self, parts: list[str], fields: dict[str, str]) -> tuple[HTTPStatus, str] | None:
+        if len(parts) != 5 or parts[1] != 'walks' or parts[3] != 'supplements':
+            return None
+        walk_id = require_identifier(parts[2], '走览号')
+        action = parts[4]
+        if action == 'preview':
+            with write_transaction(self.server.database) as connection:
+                return HTTPStatus.OK, submit_preview(connection, walk_id, fields)
+        if action == 'approve':
+            with write_transaction(self.server.database) as connection:
+                accepted, page = submit_approval(connection, walk_id, fields)
+                return (HTTPStatus.OK if accepted else HTTPStatus.CONFLICT), page
+        return None
 
     def do_POST(self) -> None:
         fields = {}
@@ -186,11 +209,11 @@ class GalleryRequestHandler(BaseHTTPRequestHandler):
             self._html(status, body)
         except MapInputError as error:
             self._html(HTTPStatus.BAD_REQUEST, '<h1>设施制图</h1>' + render_map_form(fields, str(error)))
-        except (FormInputError, InvalidProofEndpoint, InvalidProofAttributes) as error:
+        except (FormInputError, InvalidProofEndpoint, InvalidProofAttributes, SupplementInputError) as error:
             self._error_page(HTTPStatus.BAD_REQUEST, error)
         except (UnknownPage, *NOT_FOUND) as error:
             self._error_page(HTTPStatus.NOT_FOUND, error)
-        except UnreachableProof as error:
+        except (UnreachableProof, SupplementClosed) as error:
             self._error_page(HTTPStatus.CONFLICT, error)
         except OversizedForm as error:
             self._error_page(HTTPStatus.REQUEST_ENTITY_TOO_LARGE, error)

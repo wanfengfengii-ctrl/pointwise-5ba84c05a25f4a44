@@ -11,9 +11,10 @@ from gallery.web.html import (
     require_identifier,
     text,
 )
+from gallery.web.supplement_pages import render_supplement_panel
 
 
-def _render_walk(view: WalkView, *, conflict: str | None = None) -> str:
+def _render_walk(connection, view: WalkView, *, conflict: str | None = None) -> str:
     record = view.record
     status_label = '已完成' if record.status == WalkStatus.COMPLETE else '在走'
     arrivals = ''.join(
@@ -34,6 +35,8 @@ def _render_walk(view: WalkView, *, conflict: str | None = None) -> str:
         f'<h2>实际到站</h2><ol start="0" aria-label="实际到站">{arrivals}</ol>'
         f'<p><a href="/walks/{record.id}">保存此走览地址</a></p></section>'
     )
+    if record.status == WalkStatus.COMPLETE:
+        body += render_supplement_panel(connection, record.id)
     if view.next_leg is None:
         return body
 
@@ -48,21 +51,21 @@ def _render_walk(view: WalkView, *, conflict: str | None = None) -> str:
 
 def submit_walk_start(connection, fields: dict[str, str]) -> str:
     guide_id = require_identifier(fields.get('guide_id', ''), '发行号')
-    return _render_walk(start_walk(connection, guide_id))
+    return _render_walk(connection, start_walk(connection, guide_id))
 
 
 def submit_arrival(connection, walk_id: int, fields: dict[str, str]) -> str:
     station = fields.get('station', '')
     ordinal = parse_ordinal(fields.get('ordinal', ''))
-    return _render_walk(confirm_arrival(connection, walk_id, station, ordinal))
+    return _render_walk(connection, confirm_arrival(connection, walk_id, station, ordinal))
 
 
 def render_walk_page(connection, walk_id: int) -> str:
-    return _render_walk(get_walk_view(connection, walk_id))
+    return _render_walk(connection, get_walk_view(connection, walk_id))
 
 
 def render_arrival_conflict(connection, walk_id: int, message: str) -> str:
-    return _render_walk(get_walk_view(connection, walk_id), conflict=message)
+    return _render_walk(connection, get_walk_view(connection, walk_id), conflict=message)
 
 
 def render_walk_lookup() -> str:

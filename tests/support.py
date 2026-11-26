@@ -24,6 +24,8 @@ class Page(HTMLParser):
         self.by_id = {}
         self.forms = []
         self._form = None
+        self._textarea_name = None
+        self._textarea_parts = []
         self.feed(body)
         self.close()
 
@@ -37,10 +39,23 @@ class Page(HTMLParser):
             self.forms.append(self._form)
         if tag == 'input' and self._form is not None and 'name' in data:
             self._form[1][data['name']] = data.get('value', '')
+        if tag == 'textarea' and self._form is not None and 'name' in data:
+            self._form[1][data['name']] = ''
+            self._textarea_name = data['name']
+
+    def handle_data(self, data):
+        if self._form is not None and self._textarea_name is not None:
+            self._textarea_parts.append(data)
 
     def handle_endtag(self, tag):
+        if tag == 'textarea' and self._form is not None and self._textarea_name is not None:
+            self._form[1][self._textarea_name] = ''.join(self._textarea_parts)
+            self._textarea_name = None
+            self._textarea_parts = []
         if tag == 'form':
             self._form = None
+            self._textarea_name = None
+            self._textarea_parts = []
 
     def form(self, action: str) -> dict[str, str]:
         matches = [fields for candidate, fields in self.forms if candidate == action]
