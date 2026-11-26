@@ -1,0 +1,53 @@
+{
+  "map": {
+    "stations": [
+      {"id": "S", "enabled": true},
+      {"id": "J", "enabled": true},
+      {"id": "K", "enabled": true},
+      {"id": "T", "enabled": true},
+      {"id": "A", "enabled": true},
+      {"id": "B", "enabled": true},
+      {"id": "C", "enabled": true},
+      {"id": "D", "enabled": false}
+    ],
+    "passages": [
+      {"source": "S", "target": "J", "minutes": 1},
+      {"source": "J", "target": "K", "minutes": 1},
+      {"source": "K", "target": "T", "minutes": 1},
+      {"source": "K", "target": "A", "minutes": 1},
+      {"source": "A", "target": "J", "minutes": 1},
+      {"source": "K", "target": "B", "minutes": 1},
+      {"source": "B", "target": "J", "minutes": 1},
+      {"source": "K", "target": "C", "minutes": 1, "requires": ["staff"]},
+      {"source": "C", "target": "J", "minutes": 1},
+      {"source": "K", "target": "D", "minutes": 1},
+      {"source": "D", "target": "J", "minutes": 1}
+    ]
+  },
+  "new_map": {
+    "stations": [
+      {"id": "S", "enabled": true},
+      {"id": "J", "enabled": true},
+      {"id": "K", "enabled": true},
+      {"id": "T", "enabled": true},
+      {"id": "A", "enabled": true},
+      {"id": "B", "enabled": true},
+      {"id": "C", "enabled": true},
+      {"id": "D", "enabled": true}
+    ],
+    "passages": [
+      {"source": "S", "target": "J", "minutes": 1},
+      {"source": "J", "target": "K", "minutes": 1},
+      {"source": "K", "target": "T", "minutes": 1},
+      {"source": "S", "target": "T", "minutes": 1}
+    ]
+  },
+  "papers": {
+    "loop": {"from_ordinal": 0, "to_ordinal": 3, "hops": 6, "marks": [], "source": "午间巡查簿第12页"},
+    "suffix": {"from_ordinal": 1, "to_ordinal": 3, "hops": 2, "marks": ["K"], "source": "终厅交班单第7行"},
+    "prefix": {"from_ordinal": 0, "to_ordinal": 2, "hops": 2, "marks": ["J"], "source": "入口值班单第4行"},
+    "marked": {"from_ordinal": 0, "to_ordinal": 3, "hops": 6, "marks": ["K"], "source": "环廊巡查单第9行"},
+    "restricted": {"from_ordinal": 0, "to_ordinal": 3, "hops": 6, "marks": ["C"], "source": "内廊转交单第2行"},
+    "closed": {"from_ordinal": 0, "to_ordinal": 3, "hops": 6, "marks": ["D"], "source": "东廊转交单第5行"}
+  }
+}
